@@ -1,6 +1,6 @@
 {
 	"name": "google-play-vitals-action",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": true,
 	"type": "module",
 	"description": "A dependency-free GitHub Action for Google Play crash and ANR reports",
