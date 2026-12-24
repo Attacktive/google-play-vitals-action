@@ -94,8 +94,12 @@ async function fetchIssues(packageName, accessToken, lookbackHours = 72, options
 		/** @type {import('./types.js').GooglePlayIssueSearchResponse} */
 		const payload = await response.json();
 
-		if (!payload || typeof payload !== 'object' || (payload.errorIssues !== undefined && !Array.isArray(payload.errorIssues))) {
+		if (!payload || typeof payload !== 'object' || Array.isArray(payload) || (payload.errorIssues !== undefined && !Array.isArray(payload.errorIssues))) {
 			throw new Error('Google Play Developer Reporting API returned an invalid issues response');
+		}
+
+		if (payload.nextPageToken !== undefined && typeof payload.nextPageToken !== 'string') {
+			throw new Error('Google Play Developer Reporting API returned an invalid page token');
 		}
 
 		for (const issue of payload.errorIssues ?? []) {

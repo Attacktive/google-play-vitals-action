@@ -115,6 +115,37 @@ test(
 );
 
 test(
+	'rejects a top-level array instead of reporting no issues',
+	async () => {
+		const fetch = async () => Response.json([]);
+
+		await assert.rejects(
+			fetchIssues('com.example.app', 'token', 72, { fetch }),
+			/invalid issues response/
+		);
+	}
+);
+
+test(
+	'rejects non-string page tokens instead of returning partial results',
+	async () => {
+		for (const nextPageToken of [false, null, 0, 42]) {
+			const pages = [
+				{ errorIssues: [{ name: 'apps/com.example.app/errorIssues/1' }], nextPageToken: 'second' },
+				{ nextPageToken }
+			];
+
+			const fetch = async () => Response.json(pages.shift());
+
+			await assert.rejects(
+				fetchIssues('com.example.app', 'token', 72, { fetch }),
+				/invalid page token/
+			);
+		}
+	}
+);
+
+test(
 	'rejects repeated pagination tokens',
 	async () => {
 		await assert.rejects(
@@ -176,7 +207,7 @@ test(
 			'token',
 			72,
 			{
-				fetch: async () => Response.json(response)
+				fetch: async () => Response.json({ ...response, extraField: 'ignored' })
 			}
 		);
 
